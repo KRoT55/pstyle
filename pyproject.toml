@@ -1,0 +1,16 @@
+[project]
+name = "pstyle"
+version = "0.3.0"
+description = "KRoT55 Terminal visual identity for matplotlib and plotly"
+requires-python = ">=3.10"
+dependencies = ["plotly>=6", "matplotlib>=3.7", "numpy", "pillow", "kaleido"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["pstyle*"]
+
+[tool.setuptools.package-data]
+pstyle = ["fonts/*"]
