@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neon dot cloud</title>
+<meta name="claude:search" content="Neon-style AI assistant loader: a cloud of soft white and violet dots on a deep night background assembles into the neon.ai wordmark and morphs through states such as reading your docs, searching the knowledge base and drafting the answer. Glowing night-neon look, Inter type, draggable 3D point cloud.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ground:#0E0F1A;--panel:#171932;--line:#2E3160;--main:#7B5CFF;--violet:#B77DEA;--second:#F2F2F7;--muted:#A9ABC7;--accent:#2EE6A8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--second);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{max-width:980px;margin:0 auto;padding:28px 16px 0;display:grid;justify-items:center;text-align:center}
+h1{font-weight:800;font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0}
+.sub{color:var(--muted);margin:8px 0 0}
+.stage{position:relative;width:100%;max-width:820px}
+.stage::before{content:"";position:absolute;inset:12% 18%;background:radial-gradient(closest-side,#7B5CFF55,transparent);filter:blur(30px);pointer-events:none}
+#cv{position:relative;display:block;width:100%;aspect-ratio:16/10;cursor:grab}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border-radius:999px;background:color-mix(in srgb,var(--main) 22%,var(--panel));border:1px solid var(--line);font-weight:600;min-height:48px}
+.pill b{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:p 1.2s ease-in-out infinite}@keyframes p{50%{opacity:.35}}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 8px}
+.chips button{background:var(--panel);border:1px solid var(--line);color:var(--muted);font:600 13px Inter,sans-serif;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chips button[aria-pressed=true]{color:var(--second);border-color:var(--main);box-shadow:0 0 0 1px var(--main) inset}
+.chips button:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.note{color:var(--muted);font-size:13px;text-align:center;padding:8px 16px 28px}
+</style></head><body>
+<section class="hero">
+<h1>Own your AI.</h1>
+<p class="sub">BrainForge thinks on your hardware, with your documents.</p>
+<div class="stage"><canvas id="cv" aria-label="Cloud of glowing dots"></canvas></div>
+<div class="pill" aria-live="polite"><b></b><span id="lbl">neon.ai</span></div>
+<div class="chips" id="chips"></div>
+</section>
+<p class="note">Wordmark set in Inter for this demo, not the official Neon.ai logo.</p>
+<!--ENGINE-->
+<script>
+{
+const cloud=new DotCloud(document.getElementById('cv'),{n:1600,color:'#F2F2F7',accent:'#7B5CFF',accentShare:.35,size:.65,spread:1.1});
+const steps=[['logo','neon.ai',4200],['reading','Reading your docs…',3000],['searching','Searching the knowledge base…',3000],['weighing','Weighing the sources…',3000],['drafting','Drafting the answer…',3200],['converging','Answer ready',2400]];
+const chips=document.getElementById('chips'),lbl=document.getElementById('lbl');
+chips.innerHTML=steps.map(([s],i)=>`<button type="button" aria-pressed="false">${s==='logo'?'logo':s}</button>`).join('');
+const btns=[...chips.children];let idx=0,timer=0;
+const go=(i,auto)=>{idx=i;const[s,l,ms]=steps[i];cloud.set(s);lbl.textContent=l;btns.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));clearTimeout(timer);if(!cloud.reduce)timer=setTimeout(()=>go((idx+1)%steps.length,true),auto?ms:9000)};
+btns.forEach((b,i)=>b.addEventListener('click',()=>go(i,false)));
+document.fonts.load('800 120px Inter').catch(()=>{}).then(()=>{cloud.addText('logo','neon.ai','800 120px Inter, sans-serif');go(0,true)});
+}
+</script>
+</body></html>

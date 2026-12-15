@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KRoT55 dot cloud</title>
+<meta name="claude:search" content="KRoT55 personal brand loader: a green terminal window where a cloud of glowing dots assembles into the >K55 mark and morphs through assistant states like reading, searching and drafting. Phosphor green on black, monospace prompt, draggable 3D point cloud.">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--page:#030805;--surf:#07110a;--bar:#0c1a11;--border:#1f6b3a;--neon:#39ff88;--ink:#d7ffe4;--ink2:#5fae7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% 40%,#0f3a1f 0,var(--page) 65%) fixed;color:var(--ink);font:15px/1.55 "JetBrains Mono",ui-monospace,monospace;overflow-x:clip;min-height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.win{max-width:860px;margin:24px auto;border:1px solid var(--border);border-radius:14px;background:var(--surf);box-shadow:0 0 60px #39ff8822;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--bar);border-bottom:1px solid var(--border);color:var(--ink2);font-size:13px}
+.bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.bar span{margin-left:8px}
+#cv{display:block;width:100%;aspect-ratio:16/10;cursor:grab}
+.term{padding:6px 18px 18px}
+.line{font-size:clamp(14px,2.4vw,18px);min-height:1.6em}
+.p{color:var(--neon)}.cur{color:var(--neon);animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{background:none;border:1px solid var(--border);color:var(--ink2);font:13px "JetBrains Mono",monospace;border-radius:6px;padding:8px 10px;min-height:40px;cursor:pointer}
+.chips button[aria-pressed=true]{color:var(--surf);background:var(--neon);border-color:var(--neon)}
+.chips button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+footer{text-align:center;color:var(--ink2);font-size:13px;padding:0 16px 24px}
+footer a{color:var(--neon)}
+</style></head><body>
+<div class="win">
+<div class="bar"><i style="background:#ff5f56"></i><i style="background:#ffbd2e"></i><i style="background:#27c93f"></i><span>krot55@portfolio: ~/dotcloud</span></div>
+<canvas id="cv" aria-label="Cloud of green dots"></canvas>
+<div class="term">
+<div class="line" aria-live="polite"><span class="p">krot55@portfolio:~$</span> <span id="cmd"></span><span class="cur">▍</span></div>
+<div class="chips" id="chips"></div>
+</div>
+</div>
+<footer>KRoT55 · portfolio · <a href="https://github.com/KRoT55">github.com/KRoT55</a></footer>
+<!--ENGINE-->
+<script>
+{
+const cloud=new DotCloud(document.getElementById('cv'),{n:1600,color:'#39ff88',accent:'#d7ffe4',accentShare:.12,size:.65,spread:1.1});
+const steps=[['logo','whoami',4200],['reading','think --state reading',3000],['searching','grep -r "idea" ./brain',3000],['drafting','vim draft.md',3200],['planning','make plan',3000],['dreaming','sleep && dream',3000],['converging','git commit -m "done"',2400]];
+const chips=document.getElementById('chips'),cmd=document.getElementById('cmd');
+chips.innerHTML=steps.map(([s],i)=>`<button type="button" data-i="${i}" aria-pressed="false">${s==='logo'?'>K55':s}</button>`).join('');
+const btns=[...chips.children];
+let idx=0,timer=0,typing=0;
+const type=txt=>{clearInterval(typing);let k=0;cmd.textContent='';typing=setInterval(()=>{cmd.textContent=txt.slice(0,++k);if(k>=txt.length)clearInterval(typing)},38)};
+const go=(i,auto)=>{idx=i;const[s,c,ms]=steps[i];cloud.set(s);type(c);btns.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));clearTimeout(timer);if(!cloud.reduce)timer=setTimeout(()=>go((idx+1)%steps.length,true),auto?ms:9000)};
+btns.forEach((b,i)=>b.addEventListener('click',()=>go(i,false)));
+document.fonts.load('700 120px "JetBrains Mono"').catch(()=>{}).then(()=>{cloud.addText('logo','>K55','700 120px "JetBrains Mono", monospace');go(0,true)});
+}
+</script>
+</body></html>

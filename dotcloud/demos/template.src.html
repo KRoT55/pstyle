@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dot cloud template</title>
+<meta name="claude:search" content="A playground template for a 3D dot-cloud loader: tune point count, spread, dot size, camera sway, tilt, colors and the text the dots assemble into, switch between assistant states, then copy the ready init code. Presets for a green terminal brand and a violet neon brand.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0c0e;--panel:#141619;--line:#26292e;--ink:#ecebe7;--dim:#8a8e93;--acc:#ff5a36}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1{font:500 clamp(26px,4vw,36px)/1.05 "Space Grotesk",Inter,sans-serif;margin:0}
+</style></head><body>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 32px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr) 320px;align-items:start}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.top{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
+.top p{margin:0;color:var(--dim)}
+.view{border:1px solid var(--line);border-radius:20px;overflow:hidden;position:sticky;top:12px}
+#cv{display:block;width:100%;aspect-ratio:16/10;cursor:grab}
+.states{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-top:1px solid var(--line);background:var(--panel)}
+.states button,.btn{background:none;border:1px solid var(--line);color:var(--dim);border-radius:999px;padding:6px 12px;min-height:36px;font:13px Inter,sans-serif;cursor:pointer}
+.states button[aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:12px}
+.panel label{display:grid;gap:4px;font-size:13px;color:var(--dim)}
+.panel label b{font-weight:500;color:var(--ink);display:flex;justify-content:space-between}
+.panel input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.panel input[type=text],.panel select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:16px Inter,sans-serif}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.row input[type=color]{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:3px}
+.chk{display:flex!important;align-items:center;gap:8px;grid-template-columns:none}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+pre{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.5 "JetBrains Mono",monospace;overflow-x:auto;color:var(--dim);white-space:pre}
+</style>
+<div class="wrap">
+<div class="top"><h1>Dot cloud template</h1><p>Tune it here, copy the code, drop it into a project.</p></div>
+<div class="view">
+<canvas id="cv" aria-label="Dot cloud preview"></canvas>
+<div class="states" id="states"></div>
+</div>
+<form class="panel" id="f" autocomplete="off">
+<label>Preset<select id="preset"><option value="neutral">Neutral</option><option value="krot55">KRoT55 terminal</option><option value="neon">Neon night</option></select></label>
+<label>Logo text<input type="text" id="text" maxlength="16"></label>
+<label>Font<select id="font"><option>Space Grotesk</option><option>JetBrains Mono</option><option>Inter</option></select></label>
+<label><b>Points <span id="vn"></span></b><input type="range" id="n" min="300" max="3000" step="100"></label>
+<label><b>Spread <span id="vspread"></span></b><input type="range" id="spread" min=".6" max="1.6" step=".05"></label>
+<label><b>Dot size <span id="vsize"></span></b><input type="range" id="size" min=".3" max="2" step=".05"></label>
+<label><b>Accent share <span id="vshare"></span></b><input type="range" id="share" min="0" max=".6" step=".02"></label>
+<label><b>Camera sway <span id="vsway"></span></b><input type="range" id="sway" min="0" max="1" step=".05"></label>
+<label><b>Tilt <span id="vpitch"></span></b><input type="range" id="pitch" min="-.6" max=".8" step=".05"></label>
+<div class="row"><label>Background<input type="color" id="bg"></label><label>Dots<input type="color" id="color"></label><label>Accent<input type="color" id="accent"></label></div>
+<label class="chk"><input type="checkbox" id="auto">Cycle states automatically</label>
+<button type="button" class="btn main" id="copy">Copy init code</button>
+<pre id="code"></pre>
+</form>
+</div>
+
+<!--ENGINE-->
+<script>
+{
+const PRESETS={
+ neutral:{text:'dots',font:'Space Grotesk',n:1400,spread:1.05,size:.7,share:.1,sway:.45,pitch:.3,bg:'#0b0c0e',color:'#ecebe7',accent:'#ff5a36',auto:true},
+ krot55:{text:'>K55',font:'JetBrains Mono',n:1600,spread:1.1,size:.65,share:.12,sway:.45,pitch:.3,bg:'#07110a',color:'#39ff88',accent:'#d7ffe4',auto:true},
+ neon:{text:'neon.ai',font:'Inter',n:1600,spread:1.1,size:.65,share:.35,sway:.45,pitch:.3,bg:'#0e0f1a',color:'#f2f2f7',accent:'#7b5cff',auto:true}
+};
+const STATES=['logo','reading','recalling','weighing','searching','drafting','listening','planning','dreaming','converging'];
+const W={'Space Grotesk':700,'JetBrains Mono':700,'Inter':800};
+const $=id=>document.getElementById(id),cv=$('cv');
+let st={preset:'neutral',...PRESETS.neutral,state:'logo'},cloud=null,timer=0;
+const fontStr=()=>`${W[st.font]} 120px "${st.font}", sans-serif`;
+const fill=()=>{for(const k of['preset','text','font','n','spread','size','share','sway','pitch','bg','color','accent'])$(k).value=st[k];$('auto').checked=st.auto;labels()};
+const labels=()=>{$('vn').textContent=st.n;$('vspread').textContent=(+st.spread).toFixed(2);$('vsize').textContent=(+st.size).toFixed(2);$('vshare').textContent=Math.round(st.share*100)+'%';$('vsway').textContent=(+st.sway).toFixed(2);$('vpitch').textContent=(+st.pitch).toFixed(2)};
+const code=()=>`const cloud = new DotCloud(canvas, {
+  n: ${st.n}, spread: ${st.spread}, size: ${st.size},
+  color: '${st.color}', accent: '${st.accent}', accentShare: ${st.share},
+  sway: ${st.sway}, pitch: ${st.pitch}
+});
+await document.fonts.load('${fontStr().replace(/'/g,'"')}');
+cloud.addText('logo', ${JSON.stringify(st.text||' ')}, '${fontStr().replace(/'/g,'"')}');
+cloud.set('logo');   // background: ${st.bg}`;
+const build=async()=>{
+  if(cloud)cloud.destroy();
+  cloud=new DotCloud(cv,{n:+st.n,spread:+st.spread,size:+st.size,color:st.color,accent:st.accent,accentShare:+st.share,sway:+st.sway,pitch:+st.pitch});
+  try{await document.fonts.load(fontStr())}catch(e){}
+  cloud.addText('logo',st.text||' ',fontStr());cloud.set(st.state);
+};
+const live=()=>{if(!cloud)return;cloud.spread=+st.spread;cloud.size=+st.size;cloud.sway=+st.sway;cloud.pitch=cloud.pt=+st.pitch;cloud.color=st.color;cloud.accent=st.accent;cloud.setAccentShare(+st.share);cv.style.background=st.bg};
+const sb=$('states');sb.innerHTML=STATES.map(s=>`<button type="button" data-s="${s}" aria-pressed="false">${s}</button>`).join('');
+const mark=()=>sb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.state));
+const go=s=>{st.state=s;cloud&&cloud.set(s);mark();save()};
+const cycle=()=>{clearInterval(timer);if(st.auto&&!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>go(STATES[(STATES.indexOf(st.state)+1)%STATES.length]),st.state==='logo'?4000:3200)};
+sb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.auto=false;$('auto').checked=false;cycle();go(b.dataset.s)});
+const save=()=>{$('code').textContent=code()};
+let rebuildT=0;
+$('f').addEventListener('input',e=>{
+  const id=e.target.id;
+  if(id==='preset'){st={...st,...PRESETS[e.target.value],preset:e.target.value};fill();live();build();cycle();save();return}
+  if(id==='auto'){st.auto=e.target.checked;cycle();save();return}
+  st[id]=e.target.value;labels();
+  if(id==='n'){clearTimeout(rebuildT);rebuildT=setTimeout(build,200)}
+  else if(id==='text'||id==='font'){(async()=>{try{await document.fonts.load(fontStr())}catch(_){}cloud.addText('logo',st.text||' ',fontStr());if(st.state==='logo')cloud.set('logo')})()}
+  else live();
+  save();
+});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(code());$('copy').textContent='Copied'}catch(_){$('copy').textContent='Select the code below'}setTimeout(()=>$('copy').textContent='Copy init code',1500)});
+window.claude?.hot?.snapshot?.(()=>st);
+const start=d=>{if(d&&d.preset)st={...st,...d};fill();build().then(()=>{live();mark();cycle();save()})};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body></html>
