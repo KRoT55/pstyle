@@ -1,58 +1,58 @@
-# KRoT55: фирменный стиль
+# KRoT55: visual identity
 
-Один стиль на всё личное: портфолио на GitHub, рилсы @dmytro_aiia, LinkedIn, лоадеры и заставки.
-Цвета берутся только из `pstyle/palette.py`; этот файл объясняет, как ими пользоваться.
+One style for everything personal: the GitHub portfolio, @dmytro_aiia reels, LinkedIn, loaders, and title cards.
+Colors come only from `pstyle/palette.py`. This file says how to use them.
 
-## Характер
+## Character
 
-**Терминал + облако точек.** Чёрно-зелёный экран, моноширинный шрифт, фосфорное свечение.
-Подпись движения — облако из точек, которое перетекает из формы в форму (стиль «Mull»).
-Это предпочитаем ASCII-арту: тот же «код-вайб», но чище и объёмнее.
+**Terminal + dot cloud.** Black-green screen, monospace type, phosphor glow.
+The motion signature is a cloud of dots that flows from one shape into another (the “Mull” style).
+Prefer this to ASCII art: the same code vibe, cleaner and with more depth.
 
-## Цвета
+## Colors
 
-| Роль | Токен | HEX |
+| Role | Token | HEX |
 |---|---|---|
-| Фон страницы | `PAGE` | `#030805` |
-| Фон окна/графика | `SURFACE` | `#07110a` |
-| Заголовок окна | `TITLEBAR` | `#0c1a11` |
-| Рамки, оси | `BORDER` / `AXIS` | `#1f6b3a` |
-| Сетка | `GRID` | `#123a1f` |
-| **Акцент: промпт, курсор, точки облака** | `NEON` | `#39ff88` |
-| Основной текст | `INK` | `#d7ffe4` |
-| Вторичный текст | `INK2` | `#5fae7a` |
+| Page background | `PAGE` | `#030805` |
+| Window / chart background | `SURFACE` | `#07110a` |
+| Window title bar | `TITLEBAR` | `#0c1a11` |
+| Frames, axes | `BORDER` / `AXIS` | `#1f6b3a` |
+| Grid | `GRID` | `#123a1f` |
+| **Accent: prompt, cursor, cloud dots** | `NEON` | `#39ff88` |
+| Primary text | `INK` | `#d7ffe4` |
+| Secondary text | `INK2` | `#5fae7a` |
 
-Серии данных — только `SERIES` в заданном порядке (проверено на дальтонизм), не больше 3 цветов на scatter/карте.
-Статусы — только `STATUS`, не для серий.
+Data series use only `SERIES`, in that order (checked for color blindness). No more than 3 colors on a scatter or a map.
+Statuses use only `STATUS`, never as series colors.
 
-## Шрифты (лежат в `pstyle/fonts`)
+## Fonts (in `pstyle/fonts`)
 
-- **JetBrains Mono** — основной: код, подписи, цифры, промпт `krot55@portfolio:~$`.
-- **Space Grotesk** — крупные заголовки (обложки, рилсы).
-- **Manrope** — длинный текст, если моно утомляет.
+- **JetBrains Mono** — default: code, labels, numbers, the prompt `krot55@portfolio:~$`.
+- **Space Grotesk** — large titles (covers, reels).
+- **Manrope** — long text, when mono gets tiring.
 
-## Облако точек (signature motion)
+## Dot cloud (signature motion)
 
-Эталон: артефакт «Mull dot loaders» — https://claude.ai/artifact/VxLpgbRxBpsn4jpWt2d43k
+Reference: the “Mull dot loaders” artifact — https://claude.ai/artifact/VxLpgbRxBpsn4jpWt2d43k
 
-- Одно облако, 400–600 точек на большом экране, 70–90 в мини-иконке (28–36 px).
-- Точки цвета `NEON` на `SURFACE`; прозрачность зависит от глубины (дальние 30%, ближние 100%).
-- Каждое состояние — форма из тех же точек; переход = каждая точка догоняет цель со своей скоростью (0.04–0.13 за кадр), поэтому морф «живой».
-- Лёгкое покачивание камеры по оси Y (±0.5 рад), облако можно крутить мышью.
-- Под облаком — подпись в JetBrains Mono с мигающими точками/курсором `▍` в `NEON`.
-- `prefers-reduced-motion`: без авто-смены состояний, без анимированного морфа.
+- One cloud. 400–600 dots on a large screen, 70–90 in a mini icon (28–36 px).
+- Dots are `NEON` on `SURFACE`. Opacity follows depth (far 30%, near 100%).
+- Each state is a shape made of the same dots. A transition means each dot chases its target at its own speed (0.04–0.13 per frame), so the morph feels alive.
+- A light camera sway on Y (±0.5 rad). The cloud can be dragged with the mouse.
+- Under the cloud, a JetBrains Mono caption with blinking dots or a `▍` cursor in `NEON`.
+- `prefers-reduced-motion`: no automatic state changes, no animated morph.
 
-Состояния: reading, recalling, weighing, searching, drafting, listening, planning, dreaming, converging.
-Новые формы добавлять как функцию `(i, t) → [x, y, z, alpha]` в диапазоне примерно −1…1.
+States: reading, recalling, weighing, searching, drafting, listening, planning, dreaming, converging.
+Add a new shape as a function `(i, t) → [x, y, z, alpha]`, roughly in the range −1…1.
 
-## Где что применять
+## Where to apply it
 
-- **README проектов:** обложка `cover.gif` сверху (облако собирается в название проекта или в символ темы), бейджи в цветах палитры, футер `KRoT55 · portfolio · github.com/KRoT55`.
-- **Графики:** `pstyle.use()` + `pstyle.brand(...)`, подпись и источник внизу.
-- **Рилсы:** фон `PAGE`, облако в центре, хук сверху Space Grotesk, текст `INK`, один акцент `NEON`.
-- **Аватар/логотип:** облако точек, собранное в «K» или голову крота, `NEON` на чёрном.
+- **Project READMEs:** `cover.gif` on top (the cloud forms the project name or a symbol of the topic), badges in the palette colors, footer `KRoT55 · portfolio · github.com/KRoT55`.
+- **Charts:** `pstyle.use()` + `pstyle.brand(...)`, caption and source at the bottom.
+- **Reels:** `PAGE` background, cloud in the center, hook in Space Grotesk on top, body in `INK`, one `NEON` accent.
+- **Avatar / logo:** a dot cloud formed into a “K” or a mole’s head, `NEON` on black.
 
-## Нельзя
+## Do not
 
-- Добавлять второй яркий акцент рядом с `NEON`.
-- Светлый фон по умолчанию (только `pstyle.use("light")` по необходимости).
+- Add a second bright accent next to `NEON`.
+- Use a light background by default (only `pstyle.use("light")` when you actually need it).
